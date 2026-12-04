@@ -1,1 +1,1172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Semester-Party • 07.12.2026</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Dual-Range-Slider Styling für Touch & Desktop */
+        .dual-slider-container {
+            position: relative;
+            height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        .dual-slider-track {
+            position: absolute;
+            width: 100%;
+            height: 8px;
+            background-color: #e7e5e4;
+            border-radius: 9999px;
+            z-index: 1;
+        }
+
+        .dual-slider-range {
+            position: absolute;
+            height: 8px;
+            background: linear-gradient(90deg, #f59e0b, #ea580c);
+            border-radius: 9999px;
+            z-index: 2;
+        }
+
+        .dual-slider-input {
+            position: absolute;
+            width: 100%;
+            margin: 0;
+            background: none;
+            pointer-events: none;
+            -webkit-appearance: none;
+            appearance: none;
+            z-index: 3;
+        }
+
+        .dual-slider-input::-webkit-slider-thumb {
+            pointer-events: auto;
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #ea580c;
+            box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35);
+            cursor: grab;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .dual-slider-input::-webkit-slider-thumb:active {
+            cursor: grabbing;
+            transform: scale(1.15);
+            box-shadow: 0 3px 12px rgba(234, 88, 12, 0.5);
+        }
+
+        .dual-slider-input::-moz-range-thumb {
+            pointer-events: auto;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #ea580c;
+            box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35);
+            cursor: grab;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .dual-slider-input::-moz-range-thumb:active {
+            cursor: grabbing;
+            transform: scale(1.15);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 min-h-screen pb-16 selection:bg-orange-200 selection:text-orange-900">
+
+    <!-- Toast-Benachrichtigung -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300 w-[90%] max-w-md">
+        <div class="bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 text-sm font-medium">
+            <span id="toast-icon">✅</span>
+            <span id="toast-message">Rückmeldung gespeichert!</span>
+        </div>
+    </div>
+
+    <!-- Hauptcontainer -->
+    <div class="max-w-2xl mx-auto px-4 pt-5 sm:pt-10">
+
+        <!-- 1. EVENT-HEADER -->
+        <header class="relative overflow-hidden bg-gradient-to-br from-stone-900 via-stone-800 to-orange-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl mb-6">
+            <!-- Dekorative Lichtakzente -->
+            <div class="absolute -top-12 -right-12 w-44 h-44 bg-orange-500/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-10 -left-10 w-36 h-36 bg-amber-400/15 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="relative z-10">
+                <!-- Obere Zeile: Einladungs-Label & Sync-Status + Refresh -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full text-xs font-semibold text-amber-300">
+                        <span>✨</span>
+                        <span>Einladung für Mitstudierende</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <!-- Sync-Status-Badge -->
+                        <div id="sync-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-stone-200 border border-white/15 backdrop-blur-md">
+                            <span id="sync-dot" class="w-2 h-2 rounded-full bg-stone-400 animate-pulse"></span>
+                            <span id="sync-text">Verbinde…</span>
+                        </div>
+                        <!-- Aktualisieren-Button -->
+                        <button
+                            type="button"
+                            id="refresh-btn"
+                            title="Daten aktualisieren"
+                            aria-label="Daten aktualisieren"
+                            class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-stone-200 transition-all active:scale-95"
+                        >
+                            <svg id="refresh-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
+                    Semester-Party 🥂
+                </h1>
+                <p class="text-stone-300 text-sm sm:text-base mb-6 max-w-lg">
+                    Schön, wenn du vorbeischaust! Gib kurz Bescheid, ob und wann du ungefähr eintrudelst und ob du eine Kleinigkeit mitbringst.
+                </p>
+
+                <!-- Event-Details -->
+                <div class="flex flex-wrap gap-3">
+                    <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl text-sm font-medium">
+                        <span class="text-amber-400">📅</span>
+                        <span>Montag, 07.12.2026</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl text-sm font-medium">
+                        <span class="text-amber-400">🕔</span>
+                        <span>Ab ca. 17:00 Uhr</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. RÜCKMELDE-FORMULAR -->
+        <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-stone-200/80 mb-8">
+            <h2 class="text-xl font-bold text-stone-900 mb-5 flex items-center gap-2">
+                <span>📝</span> Deine Rückmeldung
+            </h2>
+
+            <form id="rsvp-form" class="space-y-6" novalidate>
+                <!-- Name -->
+                <div>
+                    <label for="guest-name" class="block text-sm font-semibold text-stone-700 mb-1.5">
+                        Dein Name <span class="text-orange-600">*</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="guest-name"
+                        placeholder="z. B. Alex, Lena…"
+                        required
+                        autocomplete="given-name"
+                        class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-stone-50/50 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 focus:bg-white transition-all text-base"
+                    >
+                    <p id="name-error" class="hidden text-xs text-red-600 mt-1.5 font-medium">
+                        Bitte gib deinen Namen ein.
+                    </p>
+                </div>
+
+                <!-- Status-Auswahl (yes / maybe / no) -->
+                <div>
+                    <label class="block text-sm font-semibold text-stone-700 mb-2">
+                        Bist du dabei?
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="status-group" role="radiogroup" aria-label="Teilnahmestatus">
+                        <button type="button" data-status="yes" aria-pressed="true" class="status-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 font-semibold text-sm transition-all border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm">
+                            <span>🎉</span> Bin dabei
+                        </button>
+                        <button type="button" data-status="maybe" aria-pressed="false" class="status-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 font-semibold text-sm transition-all border-stone-200 bg-white text-stone-600 hover:bg-stone-50">
+                            <span>🤔</span> Vielleicht
+                        </button>
+                        <button type="button" data-status="no" aria-pressed="false" class="status-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 font-semibold text-sm transition-all border-stone-200 bg-white text-stone-600 hover:bg-stone-50">
+                            <span>😢</span> Kann leider nicht
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bereich für Ankunftszeit & Mitbringen (nur bei yes / maybe) -->
+                <div id="attending-details" class="space-y-6 pt-2 border-t border-stone-100 animate-fade-in">
+
+                    <!-- Dual-Range-Slider für Ankunftszeit (0 bis 360 Minuten ab 17:00, Schritt 15) -->
+                    <div class="bg-stone-50 rounded-2xl p-4 sm:p-5 border border-stone-200/70">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-stone-800">
+                                    Wann kommst du ungefähr an?
+                                </label>
+                                <p class="text-xs text-stone-500">Schiebe die Regler für dein Zeitfenster</p>
+                            </div>
+                            <div class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-xl border border-orange-200 shadow-sm self-start sm:self-auto">
+                                <span class="text-lg sm:text-xl font-extrabold text-orange-600 tracking-tight" id="time-display-min">17:30</span>
+                                <span class="text-stone-400 font-bold">–</span>
+                                <span class="text-lg sm:text-xl font-extrabold text-orange-600 tracking-tight" id="time-display-max">19:00</span>
+                                <span class="text-xs font-semibold text-stone-400 ml-0.5">Uhr</span>
+                            </div>
+                        </div>
+
+                        <div class="dual-slider-container px-1">
+                            <div class="dual-slider-track"></div>
+                            <div id="slider-range-bar" class="dual-slider-range"></div>
+                            <!-- 0 bis 360 Minuten ab 17:00 in 15-Minuten-Schritten -->
+                            <input type="range" id="slider-min" class="dual-slider-input" min="0" max="360" step="15" value="30" aria-label="Früheste Ankunftszeit">
+                            <input type="range" id="slider-max" class="dual-slider-input" min="0" max="360" step="15" value="120" aria-label="Späteste Ankunftszeit">
+                        </div>
+
+                        <div class="flex justify-between text-[11px] font-medium text-stone-400 mt-1 px-1 select-none">
+                            <span>17:00</span>
+                            <span>18:00</span>
+                            <span>19:00</span>
+                            <span>20:00</span>
+                            <span>21:00</span>
+                            <span>22:00</span>
+                            <span>23:00</span>
+                        </div>
+                        <div class="flex justify-between text-xs text-stone-500 mt-3 pt-2 border-t border-stone-200/60">
+                            <span>Frühestens: <strong id="label-earliest" class="text-stone-700">17:30 Uhr</strong></span>
+                            <span>Spätestens: <strong id="label-latest" class="text-stone-700">19:00 Uhr</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Mitbringen-Bereich -->
+                    <div class="bg-stone-50 rounded-2xl p-4 sm:p-5 border border-stone-200/70">
+                        <label class="flex items-center justify-between cursor-pointer select-none">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xl">🥨</span>
+                                <div>
+                                    <span class="block text-sm font-semibold text-stone-800">Ich bringe etwas mit</span>
+                                    <span class="block text-xs text-stone-500">Kein Muss – aber immer gern gesehen!</span>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <input type="checkbox" id="bring-toggle" class="sr-only peer">
+                                <div class="w-12 h-7 bg-stone-300 rounded-full peer peer-checked:bg-orange-500 transition-colors"></div>
+                                <div class="absolute left-1 top-1 w-5 h-5 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-5"></div>
+                            </div>
+                        </label>
+
+                        <div id="bring-details" class="hidden mt-4 pt-4 border-t border-stone-200/70 space-y-3 animate-fade-in">
+                            <div>
+                                <span class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Kategorie wählen</span>
+                                <div class="flex flex-wrap gap-2" id="category-group">
+                                    <button type="button" data-cat="Getränke" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-orange-100 border-orange-400 text-orange-800 shadow-sm">
+                                        🍻 Getränke
+                                    </button>
+                                    <button type="button" data-cat="Snacks & Essen" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-white border-stone-200 text-stone-600 hover:bg-stone-100">
+                                        🥨 Snacks &amp; Essen
+                                    </button>
+                                    <button type="button" data-cat="Musik / Spiele" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-white border-stone-200 text-stone-600 hover:bg-stone-100">
+                                        🎵 Musik / Spiele
+                                    </button>
+                                    <button type="button" data-cat="Sonstiges" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-white border-stone-200 text-stone-600 hover:bg-stone-100">
+                                        ✨ Sonstiges
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="bring-item" class="sr-only">Was bringst du mit?</label>
+                                <input
+                                    type="text"
+                                    id="bring-item"
+                                    placeholder="Was bringst du mit? z. B. Chips, Bier, JBL-Box…"
+                                    class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-sm"
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optionales Kommentarfeld -->
+                <div>
+                    <label for="guest-note" class="block text-sm font-semibold text-stone-700 mb-1.5">
+                        Kurzer Kommentar <span class="text-stone-400 font-normal">(optional)</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="guest-note"
+                        placeholder="z. B. Komme direkt nach der Vorlesung…"
+                        maxlength="160"
+                        class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-stone-50/50 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 focus:bg-white transition-all text-sm"
+                    >
+                </div>
+
+                <!-- Absenden-Button mit Ladezustand -->
+                <button
+                    type="submit"
+                    id="submit-btn"
+                    class="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 rounded-2xl shadow-md shadow-orange-500/20 transition-all text-base flex items-center justify-center gap-2"
+                >
+                    <span id="submit-btn-text">Rückmeldung speichern</span>
+                    <span id="submit-btn-arrow">→</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- 3. LIVE-ÜBERSICHT -->
+        <section class="space-y-5">
+            <div class="flex items-center justify-between px-1">
+                <h2 class="text-xl font-bold text-stone-900 flex items-center gap-2">
+                    <span>📊</span> Live-Übersicht
+                </h2>
+                <span id="overview-mode-hint" class="text-xs font-medium text-stone-400">
+                    Aktualisiert
+                </span>
+            </div>
+
+            <!-- Statistik-Karten -->
+            <div class="grid grid-cols-3 gap-3">
+                <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm text-center">
+                    <div id="stat-yes" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0</div>
+                    <div class="text-xs font-semibold text-stone-500 mt-0.5">Zusagen 🎉</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm text-center">
+                    <div id="stat-maybe" class="text-2xl sm:text-3xl font-extrabold text-amber-500">0</div>
+                    <div class="text-xs font-semibold text-stone-500 mt-0.5">Vielleicht 🤔</div>
+                </div>
+                <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm text-center">
+                    <div id="stat-bringing" class="text-2xl sm:text-3xl font-extrabold text-orange-600">0</div>
+                    <div class="text-xs font-semibold text-stone-500 mt-0.5">Mitbringsel 🥨</div>
+                </div>
+            </div>
+
+            <!-- Tabs für die Übersicht -->
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-stone-200/80">
+                <div class="flex p-1 bg-stone-100 rounded-2xl mb-6" role="tablist">
+                    <button type="button" data-tab="timeline" role="tab" aria-selected="true" class="tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-stone-900 shadow-sm">
+                        ⏰ Zeitstrahl
+                    </button>
+                    <button type="button" data-tab="bringlist" role="tab" aria-selected="false" class="tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-stone-500 hover:text-stone-800">
+                        🥨 Mitbring-Liste
+                    </button>
+                    <button type="button" data-tab="all" role="tab" aria-selected="false" class="tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-stone-500 hover:text-stone-800">
+                        👥 Gäste (<span id="tab-all-count">0</span>)
+                    </button>
+                </div>
+
+                <!-- TAB 1: ANKUNFTS-ZEITSTRAHL -->
+                <div id="panel-timeline" class="tab-panel animate-fade-in">
+                    <!-- Peak-Ankunftszeit-Banner -->
+                    <div id="peak-banner" class="hidden mb-4 p-3.5 rounded-2xl bg-orange-50 border border-orange-200/80 flex items-center gap-3 text-xs sm:text-sm text-orange-900">
+                        <span class="text-lg">🔥</span>
+                        <div>
+                            <span class="font-bold">Meiste Ankünfte erwartet:</span>
+                            <span id="peak-text" class="ml-1 font-medium text-orange-800"></span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-xs text-stone-500 mb-3">
+                        <span>Ankunftsfenster (17:00 – 23:00 Uhr)</span>
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Dabei</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Vielleicht</span>
+                        </div>
+                    </div>
+
+                    <!-- Zeitachsen-Kopfzeile -->
+                    <div class="relative pt-1 pb-2 border-b border-stone-200 mb-3">
+                        <div class="grid grid-cols-6 text-[11px] font-semibold text-stone-400">
+                            <span class="text-left">17:00</span>
+                            <span class="text-left">18:00</span>
+                            <span class="text-left">19:00</span>
+                            <span class="text-left">20:00</span>
+                            <span class="text-left">21:00</span>
+                            <div class="flex justify-between">
+                                <span>22:00</span>
+                                <span>23:00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Balken-Container -->
+                    <div id="timeline-list" class="space-y-3.5">
+                        <!-- Wird per JS befüllt -->
+                    </div>
+                </div>
+
+                <!-- TAB 2: MITBRING-LISTE (GRUPPIERT NACH KATEGORIEN) -->
+                <div id="panel-bringlist" class="tab-panel hidden animate-fade-in">
+                    <p class="text-xs text-stone-500 mb-4">
+                        Gruppiert nach Kategorie – damit wir am Ende nicht 10× Chips und keine Getränke haben:
+                    </p>
+                    <div id="bring-list-container" class="space-y-5">
+                        <!-- Wird per JS befüllt -->
+                    </div>
+                </div>
+
+                <!-- TAB 3: GÄSTELISTE (ALLE RÜCKMELDUNGEN INKL. LÖSCHEN MIT BESTÄTIGUNG) -->
+                <div id="panel-all" class="tab-panel hidden animate-fade-in">
+                    <p class="text-xs text-stone-500 mb-4">
+                        Alle bisherigen Rückmeldungen inkl. Kommentaren. Zum Löschen auf das Papierkorb-Symbol tippen und kurz bestätigen.
+                    </p>
+                    <div id="all-guests-container" class="space-y-2.5">
+                        <!-- Wird per JS befüllt -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-xs text-stone-400 mt-10">
+            <p>Semester-Party • Montag, 07.12.2026 • Bis bald! 🥳</p>
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * Semester-Party RSVP App
+         * API-Anbindung an /api/rsvp (Vercel KV / Upstash Redis) mit automatischem localStorage-Fallback.
+         */
+        (function () {
+            const API_URL = '/api/rsvp';
+            const STORAGE_KEY = 'party_rsvp_2026_12_07';
+            const CATEGORIES = ['Getränke', 'Snacks & Essen', 'Musik / Spiele', 'Sonstiges'];
+
+            // 3 realistische Beispiel-Einträge für den lokalen Vorschau-Modus
+            const DEFAULT_ENTRIES = [
+                {
+                    id: 'demo-1',
+                    name: 'Lukas',
+                    status: 'yes',
+                    earliest: 30,  // 17:30
+                    latest: 90,    // 18:30
+                    bringing: 'Kasten Bier & alkoholfreies IPA',
+                    category: 'Getränke',
+                    note: 'Komme direkt nach dem Seminar vorbei!',
+                    createdAt: Date.now() - 3600000 * 3
+                },
+                {
+                    id: 'demo-2',
+                    name: 'Sarah',
+                    status: 'yes',
+                    earliest: 60,  // 18:00
+                    latest: 150,   // 19:30
+                    bringing: 'Selbstgemachte Brownies & Chips',
+                    category: 'Snacks & Essen',
+                    note: 'Freue mich schon mega 🥳',
+                    createdAt: Date.now() - 3600000 * 2
+                },
+                {
+                    id: 'demo-3',
+                    name: 'Nico',
+                    status: 'maybe',
+                    earliest: 120, // 19:00
+                    latest: 210,   // 20:30
+                    bringing: 'JBL-Box & Party-Playlist',
+                    category: 'Musik / Spiele',
+                    note: 'Muss schauen, wie lange meine Gruppe im Labor braucht.',
+                    createdAt: Date.now() - 3600000
+                }
+            ];
+
+            // App-Zustand
+            let entries = [];
+            let isLiveApi = false;
+            let currentStatus = 'yes';
+            let currentCategory = 'Getränke';
+            let pendingDeleteId = null;
+            let toastTimeout = null;
+
+            // DOM-Elemente
+            const syncBadge = document.getElementById('sync-badge');
+            const syncDot = document.getElementById('sync-dot');
+            const syncText = document.getElementById('sync-text');
+            const refreshBtn = document.getElementById('refresh-btn');
+            const refreshIcon = document.getElementById('refresh-icon');
+            const overviewModeHint = document.getElementById('overview-mode-hint');
+
+            const form = document.getElementById('rsvp-form');
+            const nameInput = document.getElementById('guest-name');
+            const nameError = document.getElementById('name-error');
+            const statusBtns = document.querySelectorAll('.status-btn');
+            const attendingDetails = document.getElementById('attending-details');
+
+            const sliderMin = document.getElementById('slider-min');
+            const sliderMax = document.getElementById('slider-max');
+            const sliderRangeBar = document.getElementById('slider-range-bar');
+            const timeDisplayMin = document.getElementById('time-display-min');
+            const timeDisplayMax = document.getElementById('time-display-max');
+            const labelEarliest = document.getElementById('label-earliest');
+            const labelLatest = document.getElementById('label-latest');
+
+            const bringToggle = document.getElementById('bring-toggle');
+            const bringDetails = document.getElementById('bring-details');
+            const catBtns = document.querySelectorAll('.cat-btn');
+            const bringItemInput = document.getElementById('bring-item');
+            const noteInput = document.getElementById('guest-note');
+
+            const submitBtn = document.getElementById('submit-btn');
+            const submitBtnText = document.getElementById('submit-btn-text');
+            const submitBtnArrow = document.getElementById('submit-btn-arrow');
+
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            const statYes = document.getElementById('stat-yes');
+            const statMaybe = document.getElementById('stat-maybe');
+            const statBringing = document.getElementById('stat-bringing');
+            const tabAllCount = document.getElementById('tab-all-count');
+
+            const peakBanner = document.getElementById('peak-banner');
+            const peakText = document.getElementById('peak-text');
+            const timelineList = document.getElementById('timeline-list');
+            const bringListContainer = document.getElementById('bring-list-container');
+            const allGuestsContainer = document.getElementById('all-guests-container');
+
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            /**
+             * Wandelt Minuten ab 17:00 (0..360) in Uhrzeit (17:00..23:00) um.
+             */
+            function minutesToTime(mins) {
+                const clamped = Math.max(0, Math.min(360, Number(mins) || 0));
+                const totalMinutes = 17 * 60 + clamped;
+                const hours = Math.floor(totalMinutes / 60);
+                const m = totalMinutes % 60;
+                return `${String(hours).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+            }
+
+            /**
+             * Zeigt eine kurze Toast-Nachricht oben am Bildschirm an.
+             */
+            function showToast(message, icon = '✅') {
+                toastMessage.textContent = message;
+                toastIcon.textContent = icon;
+                toast.classList.remove('hidden');
+                if (toastTimeout) clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 3000);
+            }
+
+            /**
+             * Aktualisiert das Sync-Status-Badge im Header.
+             */
+            function setSyncMode(live) {
+                isLiveApi = live;
+                if (live) {
+                    syncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 backdrop-blur-md';
+                    syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                    syncText.textContent = 'Live-Sync aktiv';
+                    overviewModeHint.textContent = 'Verbunden mit Vercel KV';
+                } else {
+                    syncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30 backdrop-blur-md';
+                    syncDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                    syncText.textContent = 'Vorschau-Modus (lokal)';
+                    overviewModeHint.textContent = 'Lokal gespeichert';
+                }
+            }
+
+            /**
+             * Lokaler Fallback: Laden aus localStorage.
+             */
+            function loadLocalEntries() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw === null) {
+                        entries = [...DEFAULT_ENTRIES];
+                        saveLocalEntries();
+                    } else {
+                        const parsed = JSON.parse(raw);
+                        entries = Array.isArray(parsed) ? parsed : [...DEFAULT_ENTRIES];
+                    }
+                } catch (e) {
+                    console.error('Fehler beim Laden aus localStorage:', e);
+                    entries = [...DEFAULT_ENTRIES];
+                }
+            }
+
+            /**
+             * Lokaler Fallback: Speichern in localStorage.
+             */
+            function saveLocalEntries() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+                } catch (e) {
+                    console.error('Fehler beim Speichern in localStorage:', e);
+                }
+            }
+
+            /**
+             * Lädt Einträge von GET /api/rsvp, fällt bei Fehler automatisch auf localStorage zurück.
+             */
+            async function fetchEntries(showFeedback = false) {
+                refreshIcon.classList.add('animate-spin');
+                try {
+                    const res = await fetch(API_URL, {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json' },
+                        cache: 'no-store'
+                    });
+
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+
+                    const data = await res.json();
+                    if (!data || !Array.isArray(data.entries)) {
+                        throw new Error('Ungültiges JSON-Format');
+                    }
+
+                    entries = data.entries;
+                    setSyncMode(true);
+                    if (showFeedback) showToast('Daten aktualisiert!', '🔄');
+                } catch (err) {
+                    // Automatischer Fallback auf localStorage (z. B. 404 in lokaler Vorschau)
+                    loadLocalEntries();
+                    setSyncMode(false);
+                    if (showFeedback) showToast('Lokal aktualisiert (Vorschau-Modus)', 'ℹ️');
+                } finally {
+                    refreshIcon.classList.remove('animate-spin');
+                    renderAll();
+                }
+            }
+
+            /**
+             * Sendet neuen Eintrag an POST /api/rsvp oder speichert lokal.
+             */
+            async function createEntry(payload) {
+                if (isLiveApi) {
+                    try {
+                        const res = await fetch(API_URL, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        const data = await res.json();
+                        if (data && data.entry) {
+                            entries.push(data.entry);
+                            return data.entry;
+                        }
+                        throw new Error('Ungültige Antwort');
+                    } catch (err) {
+                        console.warn('POST /api/rsvp fehlgeschlagen, wechsle auf lokal:', err);
+                        setSyncMode(false);
+                    }
+                }
+
+                // Fallback: lokal speichern
+                const localEntry = {
+                    id: 'rsvp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                    ...payload,
+                    createdAt: Date.now()
+                };
+                entries.push(localEntry);
+                saveLocalEntries();
+                return localEntry;
+            }
+
+            /**
+             * Löscht einen Eintrag via DELETE /api/rsvp?id=<id> oder lokal.
+             */
+            async function deleteEntry(id) {
+                if (isLiveApi) {
+                    try {
+                        const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, {
+                            method: 'DELETE'
+                        });
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        entries = entries.filter(item => item.id !== id);
+                        pendingDeleteId = null;
+                        renderAll();
+                        showToast('Eintrag gelöscht', '🗑️');
+                        return;
+                    } catch (err) {
+                        console.warn('DELETE /api/rsvp fehlgeschlagen, wechsle auf lokal:', err);
+                        setSyncMode(false);
+                    }
+                }
+
+                // Fallback: lokal löschen
+                entries = entries.filter(item => item.id !== id);
+                saveLocalEntries();
+                pendingDeleteId = null;
+                renderAll();
+                showToast('Eintrag lokal entfernt', '🗑️');
+            }
+
+            /**
+             * Aktualisiert den Dual-Range-Slider (0..360 Minuten).
+             */
+            function updateSliderUI(changedInput) {
+                let minVal = parseInt(sliderMin.value, 10);
+                let maxVal = parseInt(sliderMax.value, 10);
+
+                if (minVal > maxVal) {
+                    if (changedInput === 'min') {
+                        sliderMin.value = maxVal;
+                        minVal = maxVal;
+                    } else {
+                        sliderMax.value = minVal;
+                        maxVal = minVal;
+                    }
+                }
+
+                const minPercent = (minVal / 360) * 100;
+                const maxPercent = (maxVal / 360) * 100;
+
+                sliderRangeBar.style.left = `${minPercent}%`;
+                sliderRangeBar.style.width = `${Math.max(maxPercent - minPercent, 0)}%`;
+
+                sliderMin.style.zIndex = minVal > 300 ? 5 : 3;
+                sliderMax.style.zIndex = 4;
+
+                const minTime = minutesToTime(minVal);
+                const maxTime = minutesToTime(maxVal);
+
+                timeDisplayMin.textContent = minTime;
+                timeDisplayMax.textContent = maxTime;
+                labelEarliest.textContent = `${minTime} Uhr`;
+                labelLatest.textContent = `${maxTime} Uhr`;
+            }
+
+            /**
+             * Status-Buttons stylen und Zusatzfelder ein-/ausblenden.
+             */
+            function setStatus(status) {
+                currentStatus = status;
+                statusBtns.forEach(btn => {
+                    const btnStatus = btn.dataset.status;
+                    const isSelected = btnStatus === status;
+                    btn.setAttribute('aria-pressed', String(isSelected));
+                    btn.className = 'status-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 font-semibold text-sm transition-all';
+
+                    if (isSelected) {
+                        if (status === 'yes') {
+                            btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800', 'shadow-sm');
+                        } else if (status === 'maybe') {
+                            btn.classList.add('border-amber-400', 'bg-amber-50', 'text-amber-800', 'shadow-sm');
+                        } else {
+                            btn.classList.add('border-stone-500', 'bg-stone-100', 'text-stone-800', 'shadow-sm');
+                        }
+                    } else {
+                        btn.classList.add('border-stone-200', 'bg-white', 'text-stone-600', 'hover:bg-stone-50');
+                    }
+                });
+
+                attendingDetails.classList.toggle('hidden', status === 'no');
+            }
+
+            /**
+             * Kategorie-Buttons stylen.
+             */
+            function setCategory(cat) {
+                currentCategory = cat;
+                catBtns.forEach(btn => {
+                    const isSelected = btn.dataset.cat === cat;
+                    btn.className = 'cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ' + (
+                        isSelected
+                            ? 'bg-orange-100 border-orange-400 text-orange-800 shadow-sm'
+                            : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-100'
+                    );
+                });
+            }
+
+            /**
+             * Metadaten (Emoji & Farben) für Kategorien.
+             */
+            function getCategoryMeta(cat) {
+                const map = {
+                    'Getränke': { emoji: '🍻', headerBg: 'bg-sky-50 border-sky-200 text-sky-900', badge: 'bg-sky-100 text-sky-800' },
+                    'Snacks & Essen': { emoji: '🥨', headerBg: 'bg-amber-50 border-amber-200 text-amber-900', badge: 'bg-amber-100 text-amber-800' },
+                    'Musik / Spiele': { emoji: '🎵', headerBg: 'bg-violet-50 border-violet-200 text-violet-900', badge: 'bg-violet-100 text-violet-800' },
+                    'Sonstiges': { emoji: '✨', headerBg: 'bg-stone-100 border-stone-200 text-stone-800', badge: 'bg-stone-200 text-stone-700' }
+                };
+                return map[cat] || map['Sonstiges'];
+            }
+
+            /**
+             * Escaped HTML-Sonderzeichen für sichere Ausgabe.
+             */
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str == null ? '' : String(str);
+                return div.innerHTML;
+            }
+
+            /**
+             * Berechnet das Zeitfenster mit den meisten erwarteten Ankünften (15-Min-Slots).
+             */
+            function computePeakWindow(attendingEntries) {
+                if (attendingEntries.length === 0) return null;
+
+                // 25 Slots von 0 bis 360 in 15-Minuten-Schritten
+                const counts = new Array(25).fill(0);
+                attendingEntries.forEach(e => {
+                    const startIdx = Math.max(0, Math.min(24, Math.floor((Number(e.earliest) || 0) / 15)));
+                    const endIdx = Math.max(startIdx, Math.min(24, Math.floor((Number(e.latest) || 0) / 15)));
+                    for (let i = startIdx; i <= endIdx; i++) {
+                        counts[i]++;
+                    }
+                });
+
+                const maxCount = Math.max(...counts);
+                if (maxCount === 0) return null;
+
+                const firstPeakIdx = counts.indexOf(maxCount);
+                let lastPeakIdx = firstPeakIdx;
+                while (lastPeakIdx + 1 < counts.length && counts[lastPeakIdx + 1] === maxCount) {
+                    lastPeakIdx++;
+                }
+
+                const startStr = minutesToTime(firstPeakIdx * 15);
+                const endStr = minutesToTime(Math.min(360, (lastPeakIdx + 1) * 15));
+                return { startStr, endStr, count: maxCount };
+            }
+
+            /**
+             * Rendert alle Ansichten (Statistiken, Zeitstrahl, Mitbring-Liste, Gästeliste).
+             */
+            function renderAll() {
+                const yesEntries = entries.filter(e => e.status === 'yes');
+                const maybeEntries = entries.filter(e => e.status === 'maybe');
+                const attendingEntries = entries.filter(e => e.status === 'yes' || e.status === 'maybe');
+                const bringEntries = attendingEntries.filter(e => e.bringing && e.bringing.trim() !== '');
+
+                // Statistiken
+                statYes.textContent = yesEntries.length;
+                statMaybe.textContent = maybeEntries.length;
+                statBringing.textContent = bringEntries.length;
+                tabAllCount.textContent = entries.length;
+
+                // 1. Zeitstrahl & Peak-Übersicht
+                const peak = computePeakWindow(attendingEntries);
+                if (peak) {
+                    peakBanner.classList.remove('hidden');
+                    peakText.textContent = `${peak.startStr} – ${peak.endStr} Uhr (bis zu ${peak.count} ${peak.count === 1 ? 'Person' : 'Personen'})`;
+                } else {
+                    peakBanner.classList.add('hidden');
+                }
+
+                if (attendingEntries.length === 0) {
+                    timelineList.innerHTML = `
+                        <div class="text-center py-8 text-stone-400 text-sm">
+                            Noch keine Ankunftszeiten eingetragen. Sei die erste Person! 🎉
+                        </div>
+                    `;
+                } else {
+                    const sortedTimeline = [...attendingEntries].sort((a, b) => (a.earliest || 0) - (b.earliest || 0));
+                    timelineList.innerHTML = sortedTimeline.map(entry => {
+                        const earliest = Math.max(0, Math.min(360, Number(entry.earliest) || 0));
+                        const latest = Math.max(earliest, Math.min(360, Number(entry.latest) || 0));
+                        const leftPct = (earliest / 360) * 100;
+                        const rawWidthPct = ((latest - earliest) / 360) * 100;
+                        const widthPct = Math.max(rawWidthPct, 4);
+
+                        const barColor = entry.status === 'yes'
+                            ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
+                            : 'bg-gradient-to-r from-amber-400 to-orange-400';
+
+                        const timeRangeText = earliest === latest
+                            ? `ca. ${minutesToTime(earliest)}`
+                            : `${minutesToTime(earliest)} – ${minutesToTime(latest)}`;
+
+                        return `
+                            <div>
+                                <div class="flex items-center justify-between text-xs mb-1">
+                                    <span class="font-bold text-stone-800 flex items-center gap-1.5">
+                                        ${escapeHTML(entry.name)}
+                                        ${entry.status === 'maybe' ? '<span class="text-[10px] font-semibold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-md">Vielleicht</span>' : ''}
+                                    </span>
+                                    <span class="font-medium text-stone-500">${timeRangeText} Uhr</span>
+                                </div>
+                                <div class="relative h-5 bg-stone-100 rounded-full overflow-hidden border border-stone-200/60">
+                                    <div class="absolute inset-0 grid grid-cols-6 pointer-events-none">
+                                        <div class="border-r border-stone-200/70"></div>
+                                        <div class="border-r border-stone-200/70"></div>
+                                        <div class="border-r border-stone-200/70"></div>
+                                        <div class="border-r border-stone-200/70"></div>
+                                        <div class="border-r border-stone-200/70"></div>
+                                        <div></div>
+                                    </div>
+                                    <div
+                                        class="absolute top-0.5 bottom-0.5 rounded-full ${barColor} shadow-sm transition-all"
+                                        style="left: ${leftPct}%; width: ${Math.min(widthPct, 100 - leftPct)}%;"
+                                        title="${escapeHTML(entry.name)}: ${timeRangeText} Uhr"
+                                    ></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                // 2. Mitbring-Liste gruppiert nach Kategorien
+                if (bringEntries.length === 0) {
+                    bringListContainer.innerHTML = `
+                        <div class="text-center py-8 text-stone-400 text-sm">
+                            Noch keine Mitbringsel eingetragen. 🥨🍻
+                        </div>
+                    `;
+                } else {
+                    const groupedHTML = CATEGORIES.map(cat => {
+                        const items = bringEntries.filter(e => (e.category || 'Sonstiges') === cat);
+                        if (items.length === 0) return '';
+                        const meta = getCategoryMeta(cat);
+
+                        return `
+                            <div class="rounded-2xl border border-stone-200/80 overflow-hidden">
+                                <div class="px-4 py-2.5 border-b text-xs font-bold flex items-center justify-between ${meta.headerBg}">
+                                    <span class="flex items-center gap-1.5">${meta.emoji} ${escapeHTML(cat)}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] ${meta.badge}">${items.length}</span>
+                                </div>
+                                <div class="divide-y divide-stone-100 bg-white">
+                                    ${items.map(item => `
+                                        <div class="px-4 py-3 flex items-center justify-between gap-3">
+                                            <span class="text-sm font-semibold text-stone-800 break-words">${escapeHTML(item.bringing)}</span>
+                                            <span class="text-xs font-medium text-stone-500 shrink-0">von <strong class="text-stone-700">${escapeHTML(item.name)}</strong></span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    bringListContainer.innerHTML = groupedHTML;
+                }
+
+                // 3. Gästeliste (alle Rückmeldungen inkl. Kommentar & 2-Klick-Löschbestätigung)
+                if (entries.length === 0) {
+                    allGuestsContainer.innerHTML = `
+                        <div class="text-center py-8 text-stone-400 text-sm">
+                            Noch keine Rückmeldungen vorhanden.
+                        </div>
+                    `;
+                } else {
+                    const sortedAll = [...entries].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    allGuestsContainer.innerHTML = sortedAll.map(entry => {
+                        let statusBadge = '';
+                        if (entry.status === 'yes') {
+                            statusBadge = '<span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-lg">🎉 Dabei</span>';
+                        } else if (entry.status === 'maybe') {
+                            statusBadge = '<span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg">🤔 Vielleicht</span>';
+                        } else {
+                            statusBadge = '<span class="text-[11px] font-bold bg-stone-200 text-stone-600 px-2 py-0.5 rounded-lg">😢 Kann nicht</span>';
+                        }
+
+                        const timeInfo = entry.status !== 'no'
+                            ? `<span class="text-xs text-stone-500">⏰ ${minutesToTime(entry.earliest)} – ${minutesToTime(entry.latest)} Uhr</span>`
+                            : '';
+
+                        const bringInfo = (entry.status !== 'no' && entry.bringing && entry.bringing.trim())
+                            ? `<div class="text-xs text-stone-600 mt-1.5">🥨 Bringt mit: <strong>${escapeHTML(entry.bringing)}</strong> <span class="text-stone-400">(${escapeHTML(entry.category || 'Sonstiges')})</span></div>`
+                            : '';
+
+                        const noteInfo = (entry.note && entry.note.trim())
+                            ? `<div class="text-xs text-stone-500 italic mt-1">„${escapeHTML(entry.note)}“</div>`
+                            : '';
+
+                        const isConfirming = pendingDeleteId === entry.id;
+                        const deleteControl = isConfirming
+                            ? `
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" data-confirm-delete="${entry.id}" class="confirm-delete-btn px-2.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors">
+                                        Löschen
+                                    </button>
+                                    <button type="button" class="cancel-delete-btn px-2 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-semibold transition-colors">
+                                        ✕
+                                    </button>
+                                </div>
+                            `
+                            : `
+                                <button
+                                    type="button"
+                                    data-request-delete="${entry.id}"
+                                    class="request-delete-btn shrink-0 p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
+                                    title="Eintrag löschen"
+                                    aria-label="Eintrag von ${escapeHTML(entry.name)} löschen"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            `;
+
+                        return `
+                            <div class="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-stone-50 border border-stone-200/70">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="font-bold text-stone-900 text-sm">${escapeHTML(entry.name)}</span>
+                                        ${statusBadge}
+                                        ${timeInfo}
+                                    </div>
+                                    ${bringInfo}
+                                    ${noteInfo}
+                                </div>
+                                ${deleteControl}
+                            </div>
+                        `;
+                    }).join('');
+
+                    // Event-Listener für Lösch-Bestätigung
+                    allGuestsContainer.querySelectorAll('.request-delete-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            pendingDeleteId = btn.dataset.requestDelete;
+                            renderAll();
+                        });
+                    });
+
+                    allGuestsContainer.querySelectorAll('.cancel-delete-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            pendingDeleteId = null;
+                            renderAll();
+                        });
+                    });
+
+                    allGuestsContainer.querySelectorAll('.confirm-delete-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            deleteEntry(btn.dataset.confirmDelete);
+                        });
+                    });
+                }
+            }
+
+            // --- EVENT LISTENER ---
+
+            refreshBtn.addEventListener('click', () => fetchEntries(true));
+
+            statusBtns.forEach(btn => {
+                btn.addEventListener('click', () => setStatus(btn.dataset.status));
+            });
+
+            sliderMin.addEventListener('input', () => updateSliderUI('min'));
+            sliderMax.addEventListener('input', () => updateSliderUI('max'));
+
+            bringToggle.addEventListener('change', () => {
+                if (bringToggle.checked) {
+                    bringDetails.classList.remove('hidden');
+                    setTimeout(() => bringItemInput.focus(), 50);
+                } else {
+                    bringDetails.classList.add('hidden');
+                }
+            });
+
+            catBtns.forEach(btn => {
+                btn.addEventListener('click', () => setCategory(btn.dataset.cat));
+            });
+
+            nameInput.addEventListener('input', () => {
+                if (nameInput.value.trim()) {
+                    nameError.classList.add('hidden');
+                    nameInput.classList.remove('border-red-400');
+                }
+            });
+
+            // Formular absenden
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const name = nameInput.value.trim();
+                if (!name) {
+                    nameError.classList.remove('hidden');
+                    nameInput.classList.add('border-red-400');
+                    nameInput.focus();
+                    return;
+                }
+
+                // Ladezustand aktivieren
+                submitBtn.disabled = true;
+                submitBtnText.textContent = 'Wird gespeichert…';
+                submitBtnArrow.textContent = '⏳';
+
+                const isAttending = currentStatus !== 'no';
+                const payload = {
+                    name: name,
+                    status: currentStatus,
+                    earliest: isAttending ? parseInt(sliderMin.value, 10) : 0,
+                    latest: isAttending ? parseInt(sliderMax.value, 10) : 0,
+                    bringing: (isAttending && bringToggle.checked) ? bringItemInput.value.trim() : '',
+                    category: (isAttending && bringToggle.checked) ? currentCategory : '',
+                    note: noteInput.value.trim()
+                };
+
+                try {
+                    await createEntry(payload);
+                    renderAll();
+
+                    // Formular zurücksetzen
+                    nameInput.value = '';
+                    bringItemInput.value = '';
+                    noteInput.value = '';
+                    bringToggle.checked = false;
+                    bringDetails.classList.add('hidden');
+                    setStatus('yes');
+                    setCategory('Getränke');
+                    sliderMin.value = 30;  // 17:30
+                    sliderMax.value = 120; // 19:00
+                    updateSliderUI('min');
+
+                    showToast(`Danke ${name}, deine Rückmeldung ist gespeichert!`, '🎉');
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtnText.textContent = 'Rückmeldung speichern';
+                    submitBtnArrow.textContent = '→';
+                }
+            });
+
+            // Tabs umschalten
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetTab = btn.dataset.tab;
+                    tabBtns.forEach(b => {
+                        const isActive = b.dataset.tab === targetTab;
+                        b.setAttribute('aria-selected', String(isActive));
+                        b.className = 'tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm transition-all ' + (
+                            isActive
+                                ? 'font-bold bg-white text-stone-900 shadow-sm'
+                                : 'font-semibold text-stone-500 hover:text-stone-800'
+                        );
+                    });
+                    tabPanels.forEach(panel => {
+                        panel.classList.toggle('hidden', panel.id !== `panel-${targetTab}`);
+                    });
+                });
+            });
+
+            // Initialisierung
+            updateSliderUI('min');
+            fetchEntries(false);
+        })();
+    </script>
+</body>
+</html>
