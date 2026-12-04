@@ -3,9 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Semester-Party • 07.12.2026</title>
+    <title>Winter-Semester-Party • 07.12.2026</title>
+
+    <!-- Inline-SVG-Schneeflocken-Favicon (verhindert /favicon.ico 404) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%230369a1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cg stroke='%23e0f2fe' stroke-width='3.2' stroke-linecap='round' fill='none'%3E%3Cline x1='32' y1='10' x2='32' y2='54'/%3E%3Cline x1='13' y1='21' x2='51' y2='43'/%3E%3Cline x1='51' y1='21' x2='13' y2='43'/%3E%3Cpath d='M26 15l6 5 6-5M26 49l6-5 6 5M15 28l7-2-2-7M49 36l-7 2 2 7M49 28l-7-2 2-7M15 36l7 2-2 7'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='3.5' fill='%23fbbf24'/%3E%3C/svg%3E">
+
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,12 +29,28 @@
     </script>
 
     <style>
+        /* Grundlayout & winterlicher Eisblau-zu-Schneeweiß-Hintergrund */
         body {
             font-family: 'Inter', system-ui, sans-serif;
             -webkit-tap-highlight-color: transparent;
+            background:
+                radial-gradient(circle at 12% 8%, rgba(186, 230, 253, 0.55) 0%, transparent 42%),
+                radial-gradient(circle at 88% 18%, rgba(254, 243, 199, 0.45) 0%, transparent 38%),
+                linear-gradient(180deg, #dff0fe 0%, #eef6ff 36%, #f8fafc 100%);
+            background-attachment: fixed;
         }
 
-        /* Dual-Range-Slider Styling für Touch & Desktop */
+        /* Schneeflocken-Canvas im Hintergrund */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Dual-Range-Slider Styling für Touch & Desktop (Winterblau + warmes Amber) */
         .dual-slider-container {
             position: relative;
             height: 44px;
@@ -41,7 +62,7 @@
             position: absolute;
             width: 100%;
             height: 8px;
-            background-color: #e7e5e4;
+            background-color: #dbeafe;
             border-radius: 9999px;
             z-index: 1;
         }
@@ -49,9 +70,10 @@
         .dual-slider-range {
             position: absolute;
             height: 8px;
-            background: linear-gradient(90deg, #f59e0b, #ea580c);
+            background: linear-gradient(90deg, #0284c7 0%, #f59e0b 65%, #d97706 100%);
             border-radius: 9999px;
             z-index: 2;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.28);
         }
 
         .dual-slider-input {
@@ -73,8 +95,8 @@
             height: 28px;
             border-radius: 50%;
             background: #ffffff;
-            border: 3px solid #ea580c;
-            box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35);
+            border: 3px solid #d97706;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18), 0 0 0 3px rgba(251, 191, 36, 0.18);
             cursor: grab;
             transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
@@ -82,7 +104,7 @@
         .dual-slider-input::-webkit-slider-thumb:active {
             cursor: grabbing;
             transform: scale(1.15);
-            box-shadow: 0 3px 12px rgba(234, 88, 12, 0.5);
+            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.45), 0 0 0 4px rgba(251, 191, 36, 0.25);
         }
 
         .dual-slider-input::-moz-range-thumb {
@@ -91,8 +113,8 @@
             height: 28px;
             border-radius: 50%;
             background: #ffffff;
-            border: 3px solid #ea580c;
-            box-shadow: 0 2px 8px rgba(234, 88, 12, 0.35);
+            border: 3px solid #d97706;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.18), 0 0 0 3px rgba(251, 191, 36, 0.18);
             cursor: grab;
             transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
@@ -102,6 +124,7 @@
             transform: scale(1.15);
         }
 
+        /* Sanfte Einblend-Animation */
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
@@ -109,48 +132,85 @@
         .animate-fade-in {
             animation: fadeIn 0.25s ease-out forwards;
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            .animate-fade-in {
+                animation: none;
+            }
+        }
     </style>
 </head>
-<body class="bg-stone-50 text-stone-800 min-h-screen pb-16 selection:bg-orange-200 selection:text-orange-900">
+<body class="text-slate-800 min-h-screen pb-16 selection:bg-sky-200 selection:text-slate-900 overflow-x-hidden">
+
+    <!-- Dezente Hintergrund-Schneeflocken (Canvas) -->
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
     <!-- Toast-Benachrichtigung -->
     <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300 w-[90%] max-w-md">
-        <div class="bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 text-sm font-medium">
+        <div class="bg-slate-900/95 backdrop-blur-md text-white border border-sky-400/30 px-5 py-3 rounded-2xl shadow-2xl flex items-center justify-center gap-2.5 text-sm font-medium">
             <span id="toast-icon">✅</span>
             <span id="toast-message">Rückmeldung gespeichert!</span>
         </div>
     </div>
 
     <!-- Hauptcontainer -->
-    <div class="max-w-2xl mx-auto px-4 pt-5 sm:pt-10">
+    <div class="relative z-10 max-w-2xl mx-auto px-4 pt-5 sm:pt-10">
 
-        <!-- 1. EVENT-HEADER -->
-        <header class="relative overflow-hidden bg-gradient-to-br from-stone-900 via-stone-800 to-orange-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl mb-6">
-            <!-- Dekorative Lichtakzente -->
-            <div class="absolute -top-12 -right-12 w-44 h-44 bg-orange-500/20 rounded-full blur-2xl pointer-events-none"></div>
-            <div class="absolute -bottom-10 -left-10 w-36 h-36 bg-amber-400/15 rounded-full blur-2xl pointer-events-none"></div>
+        <!-- 1. WINTERLICHER HERO-HEADER -->
+        <header class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-sky-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-900/20 border border-sky-300/20 mb-6">
+            <!-- Subtile Polarlicht- & Kerzenschein-Lichtakzente -->
+            <div class="absolute -top-16 -right-12 w-56 h-56 bg-sky-400/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute top-1/2 -left-16 w-48 h-48 bg-teal-300/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-14 right-1/4 w-48 h-48 bg-amber-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Filigrane Schneeflocken-SVG-Dekorationen -->
+            <svg class="absolute -top-3 right-8 w-24 h-24 text-sky-200/10 pointer-events-none" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <line x1="32" y1="6" x2="32" y2="58"/>
+                <line x1="9.5" y1="19" x2="54.5" y2="45"/>
+                <line x1="54.5" y1="19" x2="9.5" y2="45"/>
+                <path d="M25 12l7 6 7-6M25 52l7-6 7 6M13 27l8-2-2-8M51 37l-8 2 2 8M51 27l-8-2 2-8M13 37l8 2-2 8"/>
+            </svg>
+            <svg class="absolute bottom-3 right-4 w-16 h-16 text-amber-200/15 pointer-events-none" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="32" y1="10" x2="32" y2="54"/>
+                <line x1="13" y1="21" x2="51" y2="43"/>
+                <line x1="51" y1="21" x2="13" y2="43"/>
+                <circle cx="32" cy="32" r="4"/>
+            </svg>
 
             <div class="relative z-10">
-                <!-- Obere Zeile: Einladungs-Label & Sync-Status + Refresh -->
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full text-xs font-semibold text-amber-300">
-                        <span>✨</span>
+                <!-- Obere Zeile: Einladungs-Badge & Sync-Status + Schneefall-Toggle + Refresh -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                    <div class="inline-flex items-center gap-2 bg-sky-400/15 backdrop-blur-md border border-sky-300/25 px-3.5 py-1 rounded-full text-xs font-semibold text-sky-100">
+                        <span>❄️</span>
                         <span>Einladung für Mitstudierende</span>
                     </div>
 
                     <div class="flex items-center gap-2">
                         <!-- Sync-Status-Badge -->
-                        <div id="sync-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-stone-200 border border-white/15 backdrop-blur-md">
-                            <span id="sync-dot" class="w-2 h-2 rounded-full bg-stone-400 animate-pulse"></span>
+                        <div id="sync-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-sky-100 border border-white/15 backdrop-blur-md">
+                            <span id="sync-dot" class="w-2 h-2 rounded-full bg-sky-300 animate-pulse"></span>
                             <span id="sync-text">Verbinde…</span>
                         </div>
+
+                        <!-- Dezenter Schneefall-Toggle -->
+                        <button
+                            type="button"
+                            id="snow-toggle-btn"
+                            title="Schneefall pausieren/starten"
+                            aria-label="Schneefall pausieren oder starten"
+                            aria-pressed="true"
+                            class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-sky-100 transition-all active:scale-95 text-xs leading-none w-7 h-7 flex items-center justify-center"
+                        >
+                            <span id="snow-toggle-icon">❄️</span>
+                        </button>
+
                         <!-- Aktualisieren-Button -->
                         <button
                             type="button"
                             id="refresh-btn"
                             title="Daten aktualisieren"
                             aria-label="Daten aktualisieren"
-                            class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-stone-200 transition-all active:scale-95"
+                            class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-sky-100 transition-all active:scale-95 w-7 h-7 flex items-center justify-center"
                         >
                             <svg id="refresh-icon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -159,38 +219,38 @@
                     </div>
                 </div>
 
-                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
-                    Semester-Party 🥂
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3 text-white">
+                    Winter-Semester-Party ❄️🥂
                 </h1>
-                <p class="text-stone-300 text-sm sm:text-base mb-6 max-w-lg">
-                    Schön, wenn du vorbeischaust! Gib kurz Bescheid, ob und wann du ungefähr eintrudelst und ob du eine Kleinigkeit mitbringst.
+                <p class="text-sky-100/85 text-sm sm:text-base mb-6 max-w-lg leading-relaxed">
+                    Draußen wird es frostig, drinnen gemütlich! Gib kurz Bescheid, ob und wann du ungefähr eintrudelst und ob du eine Kleinigkeit zum Aufwärmen oder Snacken mitbringst.
                 </p>
 
-                <!-- Event-Details -->
+                <!-- Event-Info-Pills -->
                 <div class="flex flex-wrap gap-3">
-                    <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl text-sm font-medium">
-                        <span class="text-amber-400">📅</span>
+                    <div class="flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-2 rounded-xl text-sm font-medium text-sky-50">
+                        <span class="text-amber-300">📅</span>
                         <span>Montag, 07.12.2026</span>
                     </div>
-                    <div class="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-2 rounded-xl text-sm font-medium">
-                        <span class="text-amber-400">🕔</span>
+                    <div class="flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/15 px-3.5 py-2 rounded-xl text-sm font-medium text-sky-50">
+                        <span class="text-amber-300">🕔</span>
                         <span>Ab ca. 17:00 Uhr</span>
                     </div>
                 </div>
             </div>
         </header>
 
-        <!-- 2. RÜCKMELDE-FORMULAR -->
-        <section class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-stone-200/80 mb-8">
-            <h2 class="text-xl font-bold text-stone-900 mb-5 flex items-center gap-2">
+        <!-- 2. RÜCKMELDE-FORMULAR (Frosted Glass Card) -->
+        <section class="bg-white/85 backdrop-blur-md rounded-3xl p-5 sm:p-7 shadow-lg shadow-sky-900/5 border border-sky-200/70 mb-8">
+            <h2 class="text-xl font-bold text-slate-900 mb-5 flex items-center gap-2">
                 <span>📝</span> Deine Rückmeldung
             </h2>
 
             <form id="rsvp-form" class="space-y-6" novalidate>
                 <!-- Name -->
                 <div>
-                    <label for="guest-name" class="block text-sm font-semibold text-stone-700 mb-1.5">
-                        Dein Name <span class="text-orange-600">*</span>
+                    <label for="guest-name" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Dein Name <span class="text-amber-600">*</span>
                     </label>
                     <input
                         type="text"
@@ -198,48 +258,48 @@
                         placeholder="z. B. Alex, Lena…"
                         required
                         autocomplete="given-name"
-                        class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-stone-50/50 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 focus:bg-white transition-all text-base"
+                        class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-white/90 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition-all text-base"
                     >
-                    <p id="name-error" class="hidden text-xs text-red-600 mt-1.5 font-medium">
+                    <p id="name-error" class="hidden text-xs text-rose-600 mt-1.5 font-medium">
                         Bitte gib deinen Namen ein.
                     </p>
                 </div>
 
                 <!-- Status-Auswahl (yes / maybe / no) -->
                 <div>
-                    <label class="block text-sm font-semibold text-stone-700 mb-2">
+                    <label class="block text-sm font-semibold text-slate-700 mb-2">
                         Bist du dabei?
                     </label>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="status-group" role="radiogroup" aria-label="Teilnahmestatus">
-                        <button type="button" data-status="yes" aria-pressed="true" class="status-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 font-semibold text-sm transition-all border-emerald-500 bg-emerald-50 text-emerald-800 shadow-sm">
-                            <span>🎉</span> Bin dabei
+                        <button type="button" data-status="yes" aria-pressed="true" class="status-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 font-semibold text-sm transition-all border-sky-600 bg-sky-50 text-sky-900 shadow-sm">
+                            <span>❄️</span> Bin dabei
                         </button>
-                        <button type="button" data-status="maybe" aria-pressed="false" class="status-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 font-semibold text-sm transition-all border-stone-200 bg-white text-stone-600 hover:bg-stone-50">
-                            <span>🤔</span> Vielleicht
+                        <button type="button" data-status="maybe" aria-pressed="false" class="status-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 font-semibold text-sm transition-all border-slate-200 bg-white/80 text-slate-600 hover:bg-sky-50/50">
+                            <span>🧣</span> Vielleicht
                         </button>
-                        <button type="button" data-status="no" aria-pressed="false" class="status-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 font-semibold text-sm transition-all border-stone-200 bg-white text-stone-600 hover:bg-stone-50">
-                            <span>😢</span> Kann leider nicht
+                        <button type="button" data-status="no" aria-pressed="false" class="status-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 font-semibold text-sm transition-all border-slate-200 bg-white/80 text-slate-600 hover:bg-slate-50">
+                            <span>☃️</span> Kann leider nicht
                         </button>
                     </div>
                 </div>
 
                 <!-- Bereich für Ankunftszeit & Mitbringen (nur bei yes / maybe) -->
-                <div id="attending-details" class="space-y-6 pt-2 border-t border-stone-100 animate-fade-in">
+                <div id="attending-details" class="space-y-6 pt-2 border-t border-sky-100 animate-fade-in">
 
                     <!-- Dual-Range-Slider für Ankunftszeit (0 bis 360 Minuten ab 17:00, Schritt 15) -->
-                    <div class="bg-stone-50 rounded-2xl p-4 sm:p-5 border border-stone-200/70">
+                    <div class="bg-sky-50/70 rounded-2xl p-4 sm:p-5 border border-sky-200/70">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                             <div>
-                                <label class="block text-sm font-semibold text-stone-800">
+                                <label class="block text-sm font-semibold text-slate-800">
                                     Wann kommst du ungefähr an?
                                 </label>
-                                <p class="text-xs text-stone-500">Schiebe die Regler für dein Zeitfenster</p>
+                                <p class="text-xs text-slate-500">Schiebe die Regler für dein Zeitfenster</p>
                             </div>
-                            <div class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-xl border border-orange-200 shadow-sm self-start sm:self-auto">
-                                <span class="text-lg sm:text-xl font-extrabold text-orange-600 tracking-tight" id="time-display-min">17:30</span>
-                                <span class="text-stone-400 font-bold">–</span>
-                                <span class="text-lg sm:text-xl font-extrabold text-orange-600 tracking-tight" id="time-display-max">19:00</span>
-                                <span class="text-xs font-semibold text-stone-400 ml-0.5">Uhr</span>
+                            <div class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-xl border border-amber-200 shadow-sm self-start sm:self-auto">
+                                <span class="text-lg sm:text-xl font-extrabold text-amber-600 tracking-tight" id="time-display-min">17:30</span>
+                                <span class="text-slate-400 font-bold">–</span>
+                                <span class="text-lg sm:text-xl font-extrabold text-amber-600 tracking-tight" id="time-display-max">19:00</span>
+                                <span class="text-xs font-semibold text-slate-400 ml-0.5">Uhr</span>
                             </div>
                         </div>
 
@@ -251,7 +311,7 @@
                             <input type="range" id="slider-max" class="dual-slider-input" min="0" max="360" step="15" value="120" aria-label="Späteste Ankunftszeit">
                         </div>
 
-                        <div class="flex justify-between text-[11px] font-medium text-stone-400 mt-1 px-1 select-none">
+                        <div class="flex justify-between text-[11px] font-medium text-slate-400 mt-1 px-1 select-none">
                             <span>17:00</span>
                             <span>18:00</span>
                             <span>19:00</span>
@@ -260,44 +320,44 @@
                             <span>22:00</span>
                             <span>23:00</span>
                         </div>
-                        <div class="flex justify-between text-xs text-stone-500 mt-3 pt-2 border-t border-stone-200/60">
-                            <span>Frühestens: <strong id="label-earliest" class="text-stone-700">17:30 Uhr</strong></span>
-                            <span>Spätestens: <strong id="label-latest" class="text-stone-700">19:00 Uhr</strong></span>
+                        <div class="flex justify-between text-xs text-slate-500 mt-3 pt-2 border-t border-sky-200/60">
+                            <span>Frühestens: <strong id="label-earliest" class="text-slate-800">17:30 Uhr</strong></span>
+                            <span>Spätestens: <strong id="label-latest" class="text-slate-800">19:00 Uhr</strong></span>
                         </div>
                     </div>
 
                     <!-- Mitbringen-Bereich -->
-                    <div class="bg-stone-50 rounded-2xl p-4 sm:p-5 border border-stone-200/70">
+                    <div class="bg-sky-50/70 rounded-2xl p-4 sm:p-5 border border-sky-200/70">
                         <label class="flex items-center justify-between cursor-pointer select-none">
                             <div class="flex items-center gap-3">
-                                <span class="text-xl">🥨</span>
+                                <span class="text-xl">🍪</span>
                                 <div>
-                                    <span class="block text-sm font-semibold text-stone-800">Ich bringe etwas mit</span>
-                                    <span class="block text-xs text-stone-500">Kein Muss – aber immer gern gesehen!</span>
+                                    <span class="block text-sm font-semibold text-slate-800">Ich bringe etwas mit</span>
+                                    <span class="block text-xs text-slate-500">Kein Muss – aber Glühwein &amp; Snacks gehen immer!</span>
                                 </div>
                             </div>
-                            <div class="relative">
+                            <div class="relative shrink-0">
                                 <input type="checkbox" id="bring-toggle" class="sr-only peer">
-                                <div class="w-12 h-7 bg-stone-300 rounded-full peer peer-checked:bg-orange-500 transition-colors"></div>
+                                <div class="w-12 h-7 bg-slate-300 rounded-full peer peer-checked:bg-amber-500 transition-colors"></div>
                                 <div class="absolute left-1 top-1 w-5 h-5 bg-white rounded-full shadow-sm transition-transform peer-checked:translate-x-5"></div>
                             </div>
                         </label>
 
-                        <div id="bring-details" class="hidden mt-4 pt-4 border-t border-stone-200/70 space-y-3 animate-fade-in">
+                        <div id="bring-details" class="hidden mt-4 pt-4 border-t border-sky-200/70 space-y-3 animate-fade-in">
                             <div>
-                                <span class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Kategorie wählen</span>
+                                <span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Kategorie wählen</span>
                                 <div class="flex flex-wrap gap-2" id="category-group">
-                                    <button type="button" data-cat="Getränke" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-orange-100 border-orange-400 text-orange-800 shadow-sm">
-                                        🍻 Getränke
+                                    <button type="button" data-cat="Getränke" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-sky-100 border-sky-400 text-sky-900 shadow-sm">
+                                        🍷 Getränke
                                     </button>
-                                    <button type="button" data-cat="Snacks & Essen" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-white border-stone-200 text-stone-600 hover:bg-stone-100">
-                                        🥨 Snacks &amp; Essen
+                                    <button type="button" data-cat="Snacks & Essen" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-white border-sky-200/80 text-slate-600 hover:bg-sky-50">
+                                        🍪 Snacks &amp; Essen
                                     </button>
-                                    <button type="button" data-cat="Musik / Spiele" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-white border-stone-200 text-stone-600 hover:bg-stone-100">
-                                        🎵 Musik / Spiele
+                                    <button type="button" data-cat="Musik / Spiele" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-white border-sky-200/80 text-slate-600 hover:bg-sky-50">
+                                        🎶 Musik / Spiele
                                     </button>
-                                    <button type="button" data-cat="Sonstiges" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-white border-stone-200 text-stone-600 hover:bg-stone-100">
-                                        ✨ Sonstiges
+                                    <button type="button" data-cat="Sonstiges" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all bg-white border-sky-200/80 text-slate-600 hover:bg-sky-50">
+                                        ❄️ Sonstiges
                                     </button>
                                 </div>
                             </div>
@@ -307,8 +367,8 @@
                                 <input
                                     type="text"
                                     id="bring-item"
-                                    placeholder="Was bringst du mit? z. B. Chips, Bier, JBL-Box…"
-                                    class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-sm"
+                                    placeholder="z. B. Glühwein, Spekulatius, Punsch, JBL-Box…"
+                                    class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-white text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-all text-sm"
                                 >
                             </div>
                         </div>
@@ -317,15 +377,15 @@
 
                 <!-- Optionales Kommentarfeld -->
                 <div>
-                    <label for="guest-note" class="block text-sm font-semibold text-stone-700 mb-1.5">
-                        Kurzer Kommentar <span class="text-stone-400 font-normal">(optional)</span>
+                    <label for="guest-note" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                        Kurzer Kommentar <span class="text-slate-400 font-normal">(optional)</span>
                     </label>
                     <input
                         type="text"
                         id="guest-note"
-                        placeholder="z. B. Komme direkt nach der Vorlesung…"
+                        placeholder="z. B. Komme direkt nach der Vorlesung vorbei…"
                         maxlength="160"
-                        class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-stone-50/50 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 focus:bg-white transition-all text-sm"
+                        class="w-full px-4 py-3 rounded-xl border border-sky-200 bg-white/90 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 focus:bg-white transition-all text-sm"
                     >
                 </div>
 
@@ -333,10 +393,10 @@
                 <button
                     type="submit"
                     id="submit-btn"
-                    class="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 rounded-2xl shadow-md shadow-orange-500/20 transition-all text-base flex items-center justify-center gap-2"
+                    class="w-full bg-gradient-to-r from-slate-900 via-sky-900 to-sky-700 hover:from-slate-800 hover:via-sky-800 hover:to-sky-600 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg shadow-sky-900/20 border border-sky-400/20 transition-all text-base flex items-center justify-center gap-2"
                 >
                     <span id="submit-btn-text">Rückmeldung speichern</span>
-                    <span id="submit-btn-arrow">→</span>
+                    <span id="submit-btn-arrow" class="text-amber-300">→</span>
                 </button>
             </form>
         </section>
@@ -344,66 +404,66 @@
         <!-- 3. LIVE-ÜBERSICHT -->
         <section class="space-y-5">
             <div class="flex items-center justify-between px-1">
-                <h2 class="text-xl font-bold text-stone-900 flex items-center gap-2">
-                    <span>📊</span> Live-Übersicht
+                <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                    <span>❄️</span> Live-Übersicht
                 </h2>
-                <span id="overview-mode-hint" class="text-xs font-medium text-stone-400">
+                <span id="overview-mode-hint" class="text-xs font-medium text-slate-500 bg-white/70 backdrop-blur-sm px-2.5 py-1 rounded-full border border-sky-200/70">
                     Aktualisiert
                 </span>
             </div>
 
-            <!-- Statistik-Karten -->
+            <!-- Statistik-Karten (Frosted Glass) -->
             <div class="grid grid-cols-3 gap-3">
-                <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm text-center">
-                    <div id="stat-yes" class="text-2xl sm:text-3xl font-extrabold text-emerald-600">0</div>
-                    <div class="text-xs font-semibold text-stone-500 mt-0.5">Zusagen 🎉</div>
+                <div class="bg-white/85 backdrop-blur-md rounded-2xl p-4 border border-sky-200/70 shadow-sm text-center">
+                    <div id="stat-yes" class="text-2xl sm:text-3xl font-extrabold text-sky-700">0</div>
+                    <div class="text-xs font-semibold text-slate-500 mt-0.5">Zusagen ❄️</div>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm text-center">
+                <div class="bg-white/85 backdrop-blur-md rounded-2xl p-4 border border-sky-200/70 shadow-sm text-center">
                     <div id="stat-maybe" class="text-2xl sm:text-3xl font-extrabold text-amber-500">0</div>
-                    <div class="text-xs font-semibold text-stone-500 mt-0.5">Vielleicht 🤔</div>
+                    <div class="text-xs font-semibold text-slate-500 mt-0.5">Vielleicht 🧣</div>
                 </div>
-                <div class="bg-white rounded-2xl p-4 border border-stone-200/80 shadow-sm text-center">
-                    <div id="stat-bringing" class="text-2xl sm:text-3xl font-extrabold text-orange-600">0</div>
-                    <div class="text-xs font-semibold text-stone-500 mt-0.5">Mitbringsel 🥨</div>
+                <div class="bg-white/85 backdrop-blur-md rounded-2xl p-4 border border-sky-200/70 shadow-sm text-center">
+                    <div id="stat-bringing" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">0</div>
+                    <div class="text-xs font-semibold text-slate-500 mt-0.5">Mitbringsel 🍪</div>
                 </div>
             </div>
 
-            <!-- Tabs für die Übersicht -->
-            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-stone-200/80">
-                <div class="flex p-1 bg-stone-100 rounded-2xl mb-6" role="tablist">
-                    <button type="button" data-tab="timeline" role="tab" aria-selected="true" class="tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-stone-900 shadow-sm">
+            <!-- Tabs für die Übersicht (Frosted Glass) -->
+            <div class="bg-white/85 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-lg shadow-sky-900/5 border border-sky-200/70">
+                <div class="flex p-1 bg-sky-100/75 rounded-2xl mb-6 border border-sky-200/50" role="tablist">
+                    <button type="button" data-tab="timeline" role="tab" aria-selected="true" class="tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-slate-900 shadow-sm">
                         ⏰ Zeitstrahl
                     </button>
-                    <button type="button" data-tab="bringlist" role="tab" aria-selected="false" class="tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-stone-500 hover:text-stone-800">
-                        🥨 Mitbring-Liste
+                    <button type="button" data-tab="bringlist" role="tab" aria-selected="false" class="tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        🍪 Mitbring-Liste
                     </button>
-                    <button type="button" data-tab="all" role="tab" aria-selected="false" class="tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-stone-500 hover:text-stone-800">
-                        👥 Gäste (<span id="tab-all-count">0</span>)
+                    <button type="button" data-tab="all" role="tab" aria-selected="false" class="tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        👥 Alle Gäste (<span id="tab-all-count">0</span>)
                     </button>
                 </div>
 
                 <!-- TAB 1: ANKUNFTS-ZEITSTRAHL -->
                 <div id="panel-timeline" class="tab-panel animate-fade-in">
-                    <!-- Peak-Ankunftszeit-Banner -->
-                    <div id="peak-banner" class="hidden mb-4 p-3.5 rounded-2xl bg-orange-50 border border-orange-200/80 flex items-center gap-3 text-xs sm:text-sm text-orange-900">
-                        <span class="text-lg">🔥</span>
+                    <!-- Peak-Ankunftszeit-Banner (warmes Kerzenschein-Amber) -->
+                    <div id="peak-banner" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-50/95 border border-amber-200/90 flex items-center gap-3 text-xs sm:text-sm text-amber-950">
+                        <span class="text-lg">🕯️</span>
                         <div>
                             <span class="font-bold">Meiste Ankünfte erwartet:</span>
-                            <span id="peak-text" class="ml-1 font-medium text-orange-800"></span>
+                            <span id="peak-text" class="ml-1 font-medium text-amber-800"></span>
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between text-xs text-stone-500 mb-3">
+                    <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
                         <span>Ankunftsfenster (17:00 – 23:00 Uhr)</span>
                         <div class="flex items-center gap-3">
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Dabei</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-600 inline-block"></span> Dabei</span>
                             <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Vielleicht</span>
                         </div>
                     </div>
 
                     <!-- Zeitachsen-Kopfzeile -->
-                    <div class="relative pt-1 pb-2 border-b border-stone-200 mb-3">
-                        <div class="grid grid-cols-6 text-[11px] font-semibold text-stone-400">
+                    <div class="relative pt-1 pb-2 border-b border-sky-200/80 mb-3">
+                        <div class="grid grid-cols-6 text-[11px] font-semibold text-slate-400">
                             <span class="text-left">17:00</span>
                             <span class="text-left">18:00</span>
                             <span class="text-left">19:00</span>
@@ -424,18 +484,18 @@
 
                 <!-- TAB 2: MITBRING-LISTE (GRUPPIERT NACH KATEGORIEN) -->
                 <div id="panel-bringlist" class="tab-panel hidden animate-fade-in">
-                    <p class="text-xs text-stone-500 mb-4">
-                        Gruppiert nach Kategorie – damit wir am Ende nicht 10× Chips und keine Getränke haben:
+                    <p class="text-xs text-slate-500 mb-4">
+                        Gruppiert nach Kategorie – damit wir am Ende genug Glühwein, Snacks und Musik haben:
                     </p>
                     <div id="bring-list-container" class="space-y-5">
                         <!-- Wird per JS befüllt -->
                     </div>
                 </div>
 
-                <!-- TAB 3: GÄSTELISTE (ALLE RÜCKMELDUNGEN INKL. LÖSCHEN MIT BESTÄTIGUNG) -->
+                <!-- TAB 3: ALLE GÄSTE (INKL. 2-KLICK-LÖSCHBESTÄTIGUNG) -->
                 <div id="panel-all" class="tab-panel hidden animate-fade-in">
-                    <p class="text-xs text-stone-500 mb-4">
-                        Alle bisherigen Rückmeldungen inkl. Kommentaren. Zum Löschen auf das Papierkorb-Symbol tippen und kurz bestätigen.
+                    <p class="text-xs text-slate-500 mb-4">
+                        Alle bisherigen Rückmeldungen inkl. Kommentaren. Zum Entfernen auf „Löschen“ tippen und mit „Wirklich löschen?“ bestätigen.
                     </p>
                     <div id="all-guests-container" class="space-y-2.5">
                         <!-- Wird per JS befüllt -->
@@ -445,22 +505,23 @@
         </section>
 
         <!-- Footer -->
-        <footer class="text-center text-xs text-stone-400 mt-10">
-            <p>Semester-Party • Montag, 07.12.2026 • Bis bald! 🥳</p>
+        <footer class="text-center text-xs text-slate-500 mt-10">
+            <p>Winter-Semester-Party • Montag, 07.12.2026 • Zieh dich warm an &amp; bis bald! ❄️🥂</p>
         </footer>
     </div>
 
     <script>
         /**
-         * Semester-Party RSVP App
-         * API-Anbindung an /api/rsvp (Vercel KV / Upstash Redis) mit automatischem localStorage-Fallback.
+         * Winter-Semester-Party RSVP App
+         * 100% kompatibel mit /api/rsvp (Vercel KV / Upstash Redis) + localStorage-Fallback.
          */
         (function () {
+            // --- EXAKTER API-CONTRACT ---
             const API_URL = '/api/rsvp';
             const STORAGE_KEY = 'party_rsvp_2026_12_07';
             const CATEGORIES = ['Getränke', 'Snacks & Essen', 'Musik / Spiele', 'Sonstiges'];
 
-            // 3 realistische Beispiel-Einträge für den lokalen Vorschau-Modus
+            // 3 winterliche Beispiel-Einträge für den lokalen Vorschau-Modus
             const DEFAULT_ENTRIES = [
                 {
                     id: 'demo-1',
@@ -468,7 +529,7 @@
                     status: 'yes',
                     earliest: 30,  // 17:30
                     latest: 90,    // 18:30
-                    bringing: 'Kasten Bier & alkoholfreies IPA',
+                    bringing: 'Glühwein & alkoholfreier Winterpunsch',
                     category: 'Getränke',
                     note: 'Komme direkt nach dem Seminar vorbei!',
                     createdAt: Date.now() - 3600000 * 3
@@ -479,9 +540,9 @@
                     status: 'yes',
                     earliest: 60,  // 18:00
                     latest: 150,   // 19:30
-                    bringing: 'Selbstgemachte Brownies & Chips',
+                    bringing: 'Zimtsterne & Spekulatius',
                     category: 'Snacks & Essen',
-                    note: 'Freue mich schon mega 🥳',
+                    note: 'Freue mich schon mega auf einen gemütlichen Abend ❄️',
                     createdAt: Date.now() - 3600000 * 2
                 },
                 {
@@ -490,14 +551,14 @@
                     status: 'maybe',
                     earliest: 120, // 19:00
                     latest: 210,   // 20:30
-                    bringing: 'JBL-Box & Party-Playlist',
+                    bringing: 'Winter-Playlist & JBL-Box',
                     category: 'Musik / Spiele',
                     note: 'Muss schauen, wie lange meine Gruppe im Labor braucht.',
                     createdAt: Date.now() - 3600000
                 }
             ];
 
-            // App-Zustand
+            // --- APP-ZUSTAND ---
             let entries = [];
             let isLiveApi = false;
             let currentStatus = 'yes';
@@ -505,7 +566,7 @@
             let pendingDeleteId = null;
             let toastTimeout = null;
 
-            // DOM-Elemente
+            // --- DOM-ELEMENTE ---
             const syncBadge = document.getElementById('sync-badge');
             const syncDot = document.getElementById('sync-dot');
             const syncText = document.getElementById('sync-text');
@@ -555,6 +616,111 @@
             const toastMessage = document.getElementById('toast-message');
             const toastIcon = document.getElementById('toast-icon');
 
+            // --- LEICHTGEWICHTIGE SCHNEEFLOCKEN-ANIMATION ---
+            const snowCanvas = document.getElementById('snow-canvas');
+            const snowCtx = snowCanvas.getContext('2d');
+            const snowToggleBtn = document.getElementById('snow-toggle-btn');
+            const snowToggleIcon = document.getElementById('snow-toggle-icon');
+            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            let snowEnabled = !prefersReducedMotion;
+            let snowAnimationId = null;
+            let flakes = [];
+            let canvasWidth = 0;
+            let canvasHeight = 0;
+
+            /**
+             * Passt die Canvas-Größe responsiv an das Browserfenster an.
+             */
+            function resizeSnowCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvasWidth = window.innerWidth;
+                canvasHeight = window.innerHeight;
+                snowCanvas.width = Math.floor(canvasWidth * dpr);
+                snowCanvas.height = Math.floor(canvasHeight * dpr);
+                snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const targetCount = canvasWidth < 640 ? 32 : 52;
+                flakes = Array.from({ length: targetCount }, () => ({
+                    x: Math.random() * canvasWidth,
+                    y: Math.random() * canvasHeight,
+                    r: 1.4 + Math.random() * 2.6,
+                    speedY: 0.35 + Math.random() * 0.75,
+                    drift: (Math.random() - 0.5) * 0.35,
+                    phase: Math.random() * Math.PI * 2,
+                    opacity: 0.35 + Math.random() * 0.45
+                }));
+            }
+
+            /**
+             * Zeichnet einen einzelnen Schneefall-Frame.
+             */
+            function drawSnowFrame() {
+                if (!snowEnabled) return;
+                snowCtx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.y += f.speedY;
+                    f.phase += 0.012;
+                    f.x += f.drift + Math.sin(f.phase) * 0.25;
+
+                    if (f.y > canvasHeight + 6) {
+                        f.y = -6;
+                        f.x = Math.random() * canvasWidth;
+                    }
+                    if (f.x > canvasWidth + 6) f.x = -6;
+                    if (f.x < -6) f.x = canvasWidth + 6;
+
+                    snowCtx.beginPath();
+                    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    snowCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                    snowCtx.shadowColor = 'rgba(56, 189, 248, 0.35)';
+                    snowCtx.shadowBlur = 4;
+                    snowCtx.fill();
+                }
+
+                snowAnimationId = window.requestAnimationFrame(drawSnowFrame);
+            }
+
+            /**
+             * Aktualisiert den Schneefall-Status und das Toggle-Icon im Header.
+             */
+            function updateSnowState() {
+                snowToggleBtn.setAttribute('aria-pressed', String(snowEnabled));
+                if (snowEnabled) {
+                    snowToggleIcon.textContent = '❄️';
+                    snowToggleBtn.classList.remove('opacity-50');
+                    snowToggleBtn.title = 'Schneefall pausieren';
+                    if (!snowAnimationId) {
+                        snowAnimationId = window.requestAnimationFrame(drawSnowFrame);
+                    }
+                } else {
+                    snowToggleIcon.textContent = '⏸️';
+                    snowToggleBtn.classList.add('opacity-50');
+                    snowToggleBtn.title = 'Schneefall starten';
+                    if (snowAnimationId) {
+                        window.cancelAnimationFrame(snowAnimationId);
+                        snowAnimationId = null;
+                    }
+                    snowCtx.clearRect(0, 0, canvasWidth, canvasHeight);
+                }
+            }
+
+            snowToggleBtn.addEventListener('click', () => {
+                snowEnabled = !snowEnabled;
+                updateSnowState();
+            });
+
+            window.addEventListener('resize', () => {
+                resizeSnowCanvas();
+                if (!snowEnabled) {
+                    snowCtx.clearRect(0, 0, canvasWidth, canvasHeight);
+                }
+            });
+
+            // --- HILFSFUNKTIONEN ---
+
             /**
              * Wandelt Minuten ab 17:00 (0..360) in Uhrzeit (17:00..23:00) um.
              */
@@ -580,17 +746,17 @@
             }
 
             /**
-             * Aktualisiert das Sync-Status-Badge im Header.
+             * Aktualisiert das Sync-Status-Badge im Header und den Modus-Hinweis.
              */
             function setSyncMode(live) {
                 isLiveApi = live;
                 if (live) {
-                    syncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 backdrop-blur-md';
+                    syncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 backdrop-blur-md';
                     syncDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
                     syncText.textContent = 'Live-Sync aktiv';
                     overviewModeHint.textContent = 'Verbunden mit Vercel KV';
                 } else {
-                    syncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30 backdrop-blur-md';
+                    syncBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/35 backdrop-blur-md';
                     syncDot.className = 'w-2 h-2 rounded-full bg-amber-400';
                     syncText.textContent = 'Vorschau-Modus (lokal)';
                     overviewModeHint.textContent = 'Lokal gespeichert';
@@ -598,8 +764,16 @@
             }
 
             /**
-             * Lokaler Fallback: Laden aus localStorage.
+             * Escaped HTML-Sonderzeichen zuverlässig gegen XSS.
              */
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str == null ? '' : String(str);
+                return div.innerHTML;
+            }
+
+            // --- DATEN-SCHICHT (API + LOCALSTORAGE-FALLBACK) ---
+
             function loadLocalEntries() {
                 try {
                     const raw = localStorage.getItem(STORAGE_KEY);
@@ -616,9 +790,6 @@
                 }
             }
 
-            /**
-             * Lokaler Fallback: Speichern in localStorage.
-             */
             function saveLocalEntries() {
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
@@ -628,7 +799,7 @@
             }
 
             /**
-             * Lädt Einträge von GET /api/rsvp, fällt bei Fehler automatisch auf localStorage zurück.
+             * Lädt Einträge via GET /api/rsvp ({ entries: [...] }) oder fällt auf localStorage zurück.
              */
             async function fetchEntries(showFeedback = false) {
                 refreshIcon.classList.add('animate-spin');
@@ -652,10 +823,9 @@
                     setSyncMode(true);
                     if (showFeedback) showToast('Daten aktualisiert!', '🔄');
                 } catch (err) {
-                    // Automatischer Fallback auf localStorage (z. B. 404 in lokaler Vorschau)
                     loadLocalEntries();
                     setSyncMode(false);
-                    if (showFeedback) showToast('Lokal aktualisiert (Vorschau-Modus)', 'ℹ️');
+                    if (showFeedback) showToast('Lokal aktualisiert (Vorschau-Modus)', '❄️');
                 } finally {
                     refreshIcon.classList.remove('animate-spin');
                     renderAll();
@@ -663,7 +833,7 @@
             }
 
             /**
-             * Sendet neuen Eintrag an POST /api/rsvp oder speichert lokal.
+             * Speichert neuen Eintrag via POST /api/rsvp ({ entry: {...} }) oder lokal.
              */
             async function createEntry(payload) {
                 if (isLiveApi) {
@@ -686,7 +856,6 @@
                     }
                 }
 
-                // Fallback: lokal speichern
                 const localEntry = {
                     id: 'rsvp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
                     ...payload,
@@ -698,7 +867,7 @@
             }
 
             /**
-             * Löscht einen Eintrag via DELETE /api/rsvp?id=<id> oder lokal.
+             * Löscht Eintrag via DELETE /api/rsvp?id=<id> oder lokal.
              */
             async function deleteEntry(id) {
                 if (isLiveApi) {
@@ -718,7 +887,6 @@
                     }
                 }
 
-                // Fallback: lokal löschen
                 entries = entries.filter(item => item.id !== id);
                 saveLocalEntries();
                 pendingDeleteId = null;
@@ -726,8 +894,10 @@
                 showToast('Eintrag lokal entfernt', '🗑️');
             }
 
+            // --- UI-STEUERUNG ---
+
             /**
-             * Aktualisiert den Dual-Range-Slider (0..360 Minuten).
+             * Aktualisiert den Dual-Range-Slider (0..360 Minuten, min <= max + z-index bei Überlappung).
              */
             function updateSliderUI(changedInput) {
                 let minVal = parseInt(sliderMin.value, 10);
@@ -749,7 +919,8 @@
                 sliderRangeBar.style.left = `${minPercent}%`;
                 sliderRangeBar.style.width = `${Math.max(maxPercent - minPercent, 0)}%`;
 
-                sliderMin.style.zIndex = minVal > 300 ? 5 : 3;
+                // Sicherstellen, dass beide Regler auch bei 0/0 und 360/360 bedienbar bleiben
+                sliderMin.style.zIndex = minVal >= 300 ? 5 : 3;
                 sliderMax.style.zIndex = 4;
 
                 const minTime = minutesToTime(minVal);
@@ -762,7 +933,7 @@
             }
 
             /**
-             * Status-Buttons stylen und Zusatzfelder ein-/ausblenden.
+             * Status-Buttons stylen und Zusatzfelder bei 'no' ausblenden.
              */
             function setStatus(status) {
                 currentStatus = status;
@@ -774,14 +945,14 @@
 
                     if (isSelected) {
                         if (status === 'yes') {
-                            btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800', 'shadow-sm');
+                            btn.classList.add('border-sky-600', 'bg-sky-50', 'text-sky-900', 'shadow-sm');
                         } else if (status === 'maybe') {
-                            btn.classList.add('border-amber-400', 'bg-amber-50', 'text-amber-800', 'shadow-sm');
+                            btn.classList.add('border-amber-400', 'bg-amber-50', 'text-amber-900', 'shadow-sm');
                         } else {
-                            btn.classList.add('border-stone-500', 'bg-stone-100', 'text-stone-800', 'shadow-sm');
+                            btn.classList.add('border-slate-500', 'bg-slate-100', 'text-slate-800', 'shadow-sm');
                         }
                     } else {
-                        btn.classList.add('border-stone-200', 'bg-white', 'text-stone-600', 'hover:bg-stone-50');
+                        btn.classList.add('border-slate-200', 'bg-white/80', 'text-slate-600', 'hover:bg-sky-50/50');
                     }
                 });
 
@@ -797,41 +968,31 @@
                     const isSelected = btn.dataset.cat === cat;
                     btn.className = 'cat-btn px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ' + (
                         isSelected
-                            ? 'bg-orange-100 border-orange-400 text-orange-800 shadow-sm'
-                            : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-100'
+                            ? 'bg-sky-100 border-sky-400 text-sky-900 shadow-sm'
+                            : 'bg-white border-sky-200/80 text-slate-600 hover:bg-sky-50'
                     );
                 });
             }
 
             /**
-             * Metadaten (Emoji & Farben) für Kategorien.
+             * Winterliche Metadaten (Emoji & Farben) für die 4 Kategorien.
              */
             function getCategoryMeta(cat) {
                 const map = {
-                    'Getränke': { emoji: '🍻', headerBg: 'bg-sky-50 border-sky-200 text-sky-900', badge: 'bg-sky-100 text-sky-800' },
-                    'Snacks & Essen': { emoji: '🥨', headerBg: 'bg-amber-50 border-amber-200 text-amber-900', badge: 'bg-amber-100 text-amber-800' },
-                    'Musik / Spiele': { emoji: '🎵', headerBg: 'bg-violet-50 border-violet-200 text-violet-900', badge: 'bg-violet-100 text-violet-800' },
-                    'Sonstiges': { emoji: '✨', headerBg: 'bg-stone-100 border-stone-200 text-stone-800', badge: 'bg-stone-200 text-stone-700' }
+                    'Getränke': { emoji: '🍷', headerBg: 'bg-rose-50/80 border-rose-200/80 text-rose-950', badge: 'bg-rose-100 text-rose-800' },
+                    'Snacks & Essen': { emoji: '🍪', headerBg: 'bg-amber-50/90 border-amber-200/80 text-amber-950', badge: 'bg-amber-100 text-amber-800' },
+                    'Musik / Spiele': { emoji: '🎶', headerBg: 'bg-indigo-50/80 border-indigo-200/80 text-indigo-950', badge: 'bg-indigo-100 text-indigo-800' },
+                    'Sonstiges': { emoji: '❄️', headerBg: 'bg-sky-50/90 border-sky-200/80 text-sky-950', badge: 'bg-sky-100 text-sky-800' }
                 };
                 return map[cat] || map['Sonstiges'];
             }
 
             /**
-             * Escaped HTML-Sonderzeichen für sichere Ausgabe.
-             */
-            function escapeHTML(str) {
-                const div = document.createElement('div');
-                div.textContent = str == null ? '' : String(str);
-                return div.innerHTML;
-            }
-
-            /**
-             * Berechnet das Zeitfenster mit den meisten erwarteten Ankünften (15-Min-Slots).
+             * Berechnet die Stoßzeit mit den meisten überlappenden Ankunftsfenstern (15-Min-Slots).
              */
             function computePeakWindow(attendingEntries) {
                 if (attendingEntries.length === 0) return null;
 
-                // 25 Slots von 0 bis 360 in 15-Minuten-Schritten
                 const counts = new Array(25).fill(0);
                 attendingEntries.forEach(e => {
                     const startIdx = Math.max(0, Math.min(24, Math.floor((Number(e.earliest) || 0) / 15)));
@@ -856,7 +1017,7 @@
             }
 
             /**
-             * Rendert alle Ansichten (Statistiken, Zeitstrahl, Mitbring-Liste, Gästeliste).
+             * Rendert Statistiken, Ankunfts-Zeitstrahl, Mitbring-Liste und Gästeliste.
              */
             function renderAll() {
                 const yesEntries = entries.filter(e => e.status === 'yes');
@@ -864,13 +1025,13 @@
                 const attendingEntries = entries.filter(e => e.status === 'yes' || e.status === 'maybe');
                 const bringEntries = attendingEntries.filter(e => e.bringing && e.bringing.trim() !== '');
 
-                // Statistiken
+                // Statistik-Kacheln
                 statYes.textContent = yesEntries.length;
                 statMaybe.textContent = maybeEntries.length;
                 statBringing.textContent = bringEntries.length;
                 tabAllCount.textContent = entries.length;
 
-                // 1. Zeitstrahl & Peak-Übersicht
+                // 1. Ankunfts-Zeitstrahl & Peak-Banner
                 const peak = computePeakWindow(attendingEntries);
                 if (peak) {
                     peakBanner.classList.remove('hidden');
@@ -881,8 +1042,8 @@
 
                 if (attendingEntries.length === 0) {
                     timelineList.innerHTML = `
-                        <div class="text-center py-8 text-stone-400 text-sm">
-                            Noch keine Ankunftszeiten eingetragen. Sei die erste Person! 🎉
+                        <div class="text-center py-8 text-slate-400 text-sm">
+                            Noch keine Ankunftszeiten eingetragen. Sei die erste Person! ❄️
                         </div>
                     `;
                 } else {
@@ -895,7 +1056,7 @@
                         const widthPct = Math.max(rawWidthPct, 4);
 
                         const barColor = entry.status === 'yes'
-                            ? 'bg-gradient-to-r from-emerald-500 to-teal-500'
+                            ? 'bg-gradient-to-r from-sky-600 to-cyan-500'
                             : 'bg-gradient-to-r from-amber-400 to-orange-400';
 
                         const timeRangeText = earliest === latest
@@ -905,19 +1066,19 @@
                         return `
                             <div>
                                 <div class="flex items-center justify-between text-xs mb-1">
-                                    <span class="font-bold text-stone-800 flex items-center gap-1.5">
+                                    <span class="font-bold text-slate-800 flex items-center gap-1.5">
                                         ${escapeHTML(entry.name)}
-                                        ${entry.status === 'maybe' ? '<span class="text-[10px] font-semibold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-md">Vielleicht</span>' : ''}
+                                        ${entry.status === 'maybe' ? '<span class="text-[10px] font-semibold bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-md">Vielleicht</span>' : ''}
                                     </span>
-                                    <span class="font-medium text-stone-500">${timeRangeText} Uhr</span>
+                                    <span class="font-medium text-slate-500">${timeRangeText} Uhr</span>
                                 </div>
-                                <div class="relative h-5 bg-stone-100 rounded-full overflow-hidden border border-stone-200/60">
+                                <div class="relative h-5 bg-sky-100/70 rounded-full overflow-hidden border border-sky-200/70">
                                     <div class="absolute inset-0 grid grid-cols-6 pointer-events-none">
-                                        <div class="border-r border-stone-200/70"></div>
-                                        <div class="border-r border-stone-200/70"></div>
-                                        <div class="border-r border-stone-200/70"></div>
-                                        <div class="border-r border-stone-200/70"></div>
-                                        <div class="border-r border-stone-200/70"></div>
+                                        <div class="border-r border-sky-200/70"></div>
+                                        <div class="border-r border-sky-200/70"></div>
+                                        <div class="border-r border-sky-200/70"></div>
+                                        <div class="border-r border-sky-200/70"></div>
+                                        <div class="border-r border-sky-200/70"></div>
                                         <div></div>
                                     </div>
                                     <div
@@ -931,11 +1092,11 @@
                     }).join('');
                 }
 
-                // 2. Mitbring-Liste gruppiert nach Kategorien
+                // 2. Mitbring-Liste gruppiert nach den 4 Kategorien
                 if (bringEntries.length === 0) {
                     bringListContainer.innerHTML = `
-                        <div class="text-center py-8 text-stone-400 text-sm">
-                            Noch keine Mitbringsel eingetragen. 🥨🍻
+                        <div class="text-center py-8 text-slate-400 text-sm">
+                            Noch keine Mitbringsel eingetragen. 🍷🍪
                         </div>
                     `;
                 } else {
@@ -945,16 +1106,16 @@
                         const meta = getCategoryMeta(cat);
 
                         return `
-                            <div class="rounded-2xl border border-stone-200/80 overflow-hidden">
+                            <div class="rounded-2xl border border-sky-200/80 overflow-hidden shadow-xs">
                                 <div class="px-4 py-2.5 border-b text-xs font-bold flex items-center justify-between ${meta.headerBg}">
                                     <span class="flex items-center gap-1.5">${meta.emoji} ${escapeHTML(cat)}</span>
                                     <span class="px-2 py-0.5 rounded-full text-[11px] ${meta.badge}">${items.length}</span>
                                 </div>
-                                <div class="divide-y divide-stone-100 bg-white">
+                                <div class="divide-y divide-sky-100 bg-white/90">
                                     ${items.map(item => `
                                         <div class="px-4 py-3 flex items-center justify-between gap-3">
-                                            <span class="text-sm font-semibold text-stone-800 break-words">${escapeHTML(item.bringing)}</span>
-                                            <span class="text-xs font-medium text-stone-500 shrink-0">von <strong class="text-stone-700">${escapeHTML(item.name)}</strong></span>
+                                            <span class="text-sm font-semibold text-slate-800 break-words">${escapeHTML(item.bringing)}</span>
+                                            <span class="text-xs font-medium text-slate-500 shrink-0">von <strong class="text-slate-700">${escapeHTML(item.name)}</strong></span>
                                         </div>
                                     `).join('')}
                                 </div>
@@ -965,10 +1126,10 @@
                     bringListContainer.innerHTML = groupedHTML;
                 }
 
-                // 3. Gästeliste (alle Rückmeldungen inkl. Kommentar & 2-Klick-Löschbestätigung)
+                // 3. Alle Gäste (inkl. Status-Badge, Zeit, Mitbringsel, Kommentar & 2-Klick-Löschbestätigung)
                 if (entries.length === 0) {
                     allGuestsContainer.innerHTML = `
-                        <div class="text-center py-8 text-stone-400 text-sm">
+                        <div class="text-center py-8 text-slate-400 text-sm">
                             Noch keine Rückmeldungen vorhanden.
                         </div>
                     `;
@@ -977,33 +1138,33 @@
                     allGuestsContainer.innerHTML = sortedAll.map(entry => {
                         let statusBadge = '';
                         if (entry.status === 'yes') {
-                            statusBadge = '<span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-lg">🎉 Dabei</span>';
+                            statusBadge = '<span class="text-[11px] font-bold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-lg">❄️ Dabei</span>';
                         } else if (entry.status === 'maybe') {
-                            statusBadge = '<span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg">🤔 Vielleicht</span>';
+                            statusBadge = '<span class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-lg">🧣 Vielleicht</span>';
                         } else {
-                            statusBadge = '<span class="text-[11px] font-bold bg-stone-200 text-stone-600 px-2 py-0.5 rounded-lg">😢 Kann nicht</span>';
+                            statusBadge = '<span class="text-[11px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-lg">☃️ Kann nicht</span>';
                         }
 
                         const timeInfo = entry.status !== 'no'
-                            ? `<span class="text-xs text-stone-500">⏰ ${minutesToTime(entry.earliest)} – ${minutesToTime(entry.latest)} Uhr</span>`
+                            ? `<span class="text-xs text-slate-500">⏰ ${minutesToTime(entry.earliest)} – ${minutesToTime(entry.latest)} Uhr</span>`
                             : '';
 
                         const bringInfo = (entry.status !== 'no' && entry.bringing && entry.bringing.trim())
-                            ? `<div class="text-xs text-stone-600 mt-1.5">🥨 Bringt mit: <strong>${escapeHTML(entry.bringing)}</strong> <span class="text-stone-400">(${escapeHTML(entry.category || 'Sonstiges')})</span></div>`
+                            ? `<div class="text-xs text-slate-600 mt-1.5">🍪 Bringt mit: <strong>${escapeHTML(entry.bringing)}</strong> <span class="text-slate-400">(${escapeHTML(entry.category || 'Sonstiges')})</span></div>`
                             : '';
 
                         const noteInfo = (entry.note && entry.note.trim())
-                            ? `<div class="text-xs text-stone-500 italic mt-1">„${escapeHTML(entry.note)}“</div>`
+                            ? `<div class="text-xs text-slate-500 italic mt-1">„${escapeHTML(entry.note)}“</div>`
                             : '';
 
                         const isConfirming = pendingDeleteId === entry.id;
                         const deleteControl = isConfirming
                             ? `
                                 <div class="flex items-center gap-1.5 shrink-0">
-                                    <button type="button" data-confirm-delete="${entry.id}" class="confirm-delete-btn px-2.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors">
-                                        Löschen
+                                    <button type="button" data-confirm-delete="${escapeHTML(entry.id)}" class="confirm-delete-btn px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors shadow-xs">
+                                        Wirklich löschen?
                                     </button>
-                                    <button type="button" class="cancel-delete-btn px-2 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-semibold transition-colors">
+                                    <button type="button" class="cancel-delete-btn px-2 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition-colors" aria-label="Abbrechen">
                                         ✕
                                     </button>
                                 </div>
@@ -1011,22 +1172,23 @@
                             : `
                                 <button
                                     type="button"
-                                    data-request-delete="${entry.id}"
-                                    class="request-delete-btn shrink-0 p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
-                                    title="Eintrag löschen"
+                                    data-request-delete="${escapeHTML(entry.id)}"
+                                    class="request-delete-btn shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors"
+                                    title="Löschen"
                                     aria-label="Eintrag von ${escapeHTML(entry.name)} löschen"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                     </svg>
+                                    <span class="hidden sm:inline">Löschen</span>
                                 </button>
                             `;
 
                         return `
-                            <div class="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-stone-50 border border-stone-200/70">
+                            <div class="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-sky-50/55 border border-sky-200/70">
                                 <div class="min-w-0">
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="font-bold text-stone-900 text-sm">${escapeHTML(entry.name)}</span>
+                                        <span class="font-bold text-slate-900 text-sm">${escapeHTML(entry.name)}</span>
                                         ${statusBadge}
                                         ${timeInfo}
                                     </div>
@@ -1038,7 +1200,7 @@
                         `;
                     }).join('');
 
-                    // Event-Listener für Lösch-Bestätigung
+                    // Event-Listener für die 2-Klick-Löschbestätigung
                     allGuestsContainer.querySelectorAll('.request-delete-btn').forEach(btn => {
                         btn.addEventListener('click', () => {
                             pendingDeleteId = btn.dataset.requestDelete;
@@ -1088,7 +1250,7 @@
             nameInput.addEventListener('input', () => {
                 if (nameInput.value.trim()) {
                     nameError.classList.add('hidden');
-                    nameInput.classList.remove('border-red-400');
+                    nameInput.classList.remove('border-rose-400');
                 }
             });
 
@@ -1099,7 +1261,7 @@
                 const name = nameInput.value.trim();
                 if (!name) {
                     nameError.classList.remove('hidden');
-                    nameInput.classList.add('border-red-400');
+                    nameInput.classList.add('border-rose-400');
                     nameInput.focus();
                     return;
                 }
@@ -1136,7 +1298,7 @@
                     sliderMax.value = 120; // 19:00
                     updateSliderUI('min');
 
-                    showToast(`Danke ${name}, deine Rückmeldung ist gespeichert!`, '🎉');
+                    showToast(`Danke ${name}, deine Rückmeldung ist gespeichert!`, '❄️');
                 } finally {
                     submitBtn.disabled = false;
                     submitBtnText.textContent = 'Rückmeldung speichern';
@@ -1153,8 +1315,8 @@
                         b.setAttribute('aria-selected', String(isActive));
                         b.className = 'tab-btn flex-1 py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm transition-all ' + (
                             isActive
-                                ? 'font-bold bg-white text-stone-900 shadow-sm'
-                                : 'font-semibold text-stone-500 hover:text-stone-800'
+                                ? 'font-bold bg-white text-slate-900 shadow-sm'
+                                : 'font-semibold text-slate-600 hover:text-slate-900'
                         );
                     });
                     tabPanels.forEach(panel => {
@@ -1163,7 +1325,9 @@
                 });
             });
 
-            // Initialisierung
+            // --- INITIALISIERUNG ---
+            resizeSnowCanvas();
+            updateSnowState();
             updateSliderUI('min');
             fetchEntries(false);
         })();
