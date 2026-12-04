@@ -13,10 +13,10 @@ export default async function handler(req, res) {
       const data = await redis.hgetall(KEY);
       const entries = data
         ? Object.values(data).sort(
-            (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+            (a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0)
           )
         : [];
-      return res.status(200).json(entries);
+      return res.status(200).json({ entries });
     }
 
     if (req.method === 'POST') {
@@ -28,7 +28,7 @@ export default async function handler(req, res) {
       }
 
       const id =
-        body.id || `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        body.id || `rsvp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
       const entry = {
         id: String(id),
@@ -37,13 +37,13 @@ export default async function handler(req, res) {
         earliest: typeof body.earliest === 'number' ? body.earliest : 0,
         latest: typeof body.latest === 'number' ? body.latest : 120,
         bringing: body.bringing ? String(body.bringing).trim() : '',
-        category: body.category || 'other',
+        category: body.category || 'Sonstiges',
         note: body.note ? String(body.note).trim() : '',
-        createdAt: body.createdAt || new Date().toISOString(),
+        createdAt: Date.now(),
       };
 
       await redis.hset(KEY, { [entry.id]: entry });
-      return res.status(201).json(entry);
+      return res.status(201).json({ entry });
     }
 
     if (req.method === 'DELETE') {
